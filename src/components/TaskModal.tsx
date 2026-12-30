@@ -7,6 +7,7 @@ export type TaskModalProps = {
   open: boolean
   task: Task | null
   categories: Category[]
+  saving?: boolean
   onSave: (input: CreateTaskInput | UpdateTaskInput) => void
   onClose: () => void
 }
@@ -25,7 +26,14 @@ function datetimeLocalToEpoch(value: string): number | null {
   return Number.isNaN(epoch) ? null : epoch
 }
 
-export function TaskModal({ open, task, categories, onSave, onClose }: TaskModalProps) {
+export function TaskModal({
+  open,
+  task,
+  categories,
+  saving = false,
+  onSave,
+  onClose,
+}: TaskModalProps) {
   const titleId = useId()
   const topicRef = useRef<HTMLInputElement>(null)
   const [topic, setTopic] = useState('')
@@ -50,15 +58,19 @@ export function TaskModal({ open, task, categories, onSave, onClose }: TaskModal
     return null
   }
 
+  const resolvedCategoryId = categoryId === '' ? (categories.at(0)?.id ?? '') : categoryId
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (saving) {
+      return
+    }
     const trimmedTopic = topic.trim()
     if (trimmedTopic === '') {
       setError('Topic is required.')
       return
     }
-    const resolvedCategoryId = categoryId === '' ? (categories[0]?.id ?? null) : categoryId
-    if (resolvedCategoryId === null) {
+    if (resolvedCategoryId === '') {
       setError('Select a category.')
       return
     }
@@ -113,13 +125,7 @@ export function TaskModal({ open, task, categories, onSave, onClose }: TaskModal
           <label className="form-field">
             <span>Category</span>
             <select
-              value={
-                categoryId === ''
-                  ? categories.length > 0
-                    ? String(categories[0].id)
-                    : ''
-                  : String(categoryId)
-              }
+              value={String(resolvedCategoryId)}
               onChange={(event) =>
                 setCategoryId(event.target.value === '' ? '' : Number(event.target.value))
               }
@@ -138,10 +144,10 @@ export function TaskModal({ open, task, categories, onSave, onClose }: TaskModal
             </p>
           )}
           <div className="dialog-actions">
-            <button type="button" className="btn" onClick={onClose}>
+            <button type="button" className="btn" onClick={onClose} disabled={saving}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" disabled={saving}>
               {task !== null ? 'Save' : 'Create'}
             </button>
           </div>

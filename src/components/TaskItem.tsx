@@ -6,9 +6,9 @@ import type { Task } from '@/types'
 export type TaskItemProps = {
   task: Task
   categoryName: string
-  onToggle: (id: number, isCompleted: boolean) => void
+  onToggle: (id: number, isCompleted: boolean) => void | Promise<void>
   onEdit: (task: Task) => void
-  onRemove: (id: number) => void
+  onRemove: (id: number) => void | Promise<void>
 }
 
 export function TaskItem({ task, categoryName, onToggle, onEdit, onRemove }: TaskItemProps) {
@@ -16,9 +16,17 @@ export function TaskItem({ task, categoryName, onToggle, onEdit, onRemove }: Tas
 
   const isOverdue = !task.isCompleted && task.dueAt !== null && task.dueAt < Date.now()
 
+  const handleToggle = () => {
+    Promise.resolve(onToggle(task.id, !task.isCompleted)).catch(() => {})
+  }
+
+  const handleRemove = () => {
+    Promise.resolve(onRemove(task.id)).catch(() => {})
+  }
+
   const handleDelete = () => {
     if (task.isCompleted) {
-      onRemove(task.id)
+      handleRemove()
     } else {
       setConfirming(true)
     }
@@ -30,7 +38,7 @@ export function TaskItem({ task, categoryName, onToggle, onEdit, onRemove }: Tas
         type="checkbox"
         className="task-check"
         checked={task.isCompleted}
-        onChange={() => onToggle(task.id, !task.isCompleted)}
+        onChange={handleToggle}
         aria-label={
           task.isCompleted ? `Mark "${task.topic}" as active` : `Mark "${task.topic}" as complete`
         }
@@ -74,7 +82,7 @@ export function TaskItem({ task, categoryName, onToggle, onEdit, onRemove }: Tas
         confirmLabel="Delete"
         onConfirm={() => {
           setConfirming(false)
-          onRemove(task.id)
+          handleRemove()
         }}
         onCancel={() => setConfirming(false)}
       />
