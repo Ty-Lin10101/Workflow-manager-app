@@ -46,6 +46,7 @@ export function App() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
+  const [saving, setSaving] = useState(false)
 
   const handleCreateWorkflow = (input: CreateWorkflowInput) => {
     void createWorkflow(input)
@@ -60,13 +61,20 @@ export function App() {
   }
 
   const handleSaveTask = (input: CreateTaskInput | UpdateTaskInput) => {
-    if (editingTask !== null) {
-      void updateTask(editingTask.id, input)
-    } else {
-      void createTask(input as CreateTaskInput)
-    }
-    setModalOpen(false)
-    setEditingTask(null)
+    const request =
+      editingTask !== null
+        ? updateTask(editingTask.id, input)
+        : createTask(input as CreateTaskInput)
+    setSaving(true)
+    request
+      .then(() => {
+        setEditingTask(null)
+        setModalOpen(false)
+      })
+      .catch(() => {})
+      .finally(() => {
+        setSaving(false)
+      })
   }
 
   const closeTaskModal = () => {
@@ -129,6 +137,7 @@ export function App() {
         open={modalOpen}
         task={editingTask}
         categories={categories}
+        saving={saving}
         onSave={handleSaveTask}
         onClose={closeTaskModal}
       />

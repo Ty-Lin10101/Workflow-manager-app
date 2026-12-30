@@ -7,6 +7,7 @@ export type TaskModalProps = {
   open: boolean
   task: Task | null
   categories: Category[]
+  saving?: boolean
   onSave: (input: CreateTaskInput | UpdateTaskInput) => void
   onClose: () => void
 }
@@ -25,7 +26,14 @@ function datetimeLocalToEpoch(value: string): number | null {
   return Number.isNaN(epoch) ? null : epoch
 }
 
-export function TaskModal({ open, task, categories, onSave, onClose }: TaskModalProps) {
+export function TaskModal({
+  open,
+  task,
+  categories,
+  saving = false,
+  onSave,
+  onClose,
+}: TaskModalProps) {
   const titleId = useId()
   const topicRef = useRef<HTMLInputElement>(null)
   const [topic, setTopic] = useState('')
@@ -52,6 +60,9 @@ export function TaskModal({ open, task, categories, onSave, onClose }: TaskModal
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (saving) {
+      return
+    }
     const trimmedTopic = topic.trim()
     if (trimmedTopic === '') {
       setError('Topic is required.')
@@ -138,10 +149,10 @@ export function TaskModal({ open, task, categories, onSave, onClose }: TaskModal
             </p>
           )}
           <div className="dialog-actions">
-            <button type="button" className="btn" onClick={onClose}>
+            <button type="button" className="btn" onClick={onClose} disabled={saving}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-primary" disabled={saving}>
               {task !== null ? 'Save' : 'Create'}
             </button>
           </div>
