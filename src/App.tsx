@@ -49,15 +49,15 @@ export function App() {
   const [saving, setSaving] = useState(false)
 
   const handleCreateWorkflow = (input: CreateWorkflowInput) => {
-    void createWorkflow(input)
+    createWorkflow(input).catch(() => {})
   }
 
   const handleUpdateWorkflow = (id: number, input: UpdateWorkflowInput) => {
-    void updateWorkflow(id, input)
+    updateWorkflow(id, input).catch(() => {})
   }
 
   const handleRemoveWorkflow = (id: number) => {
-    void removeWorkflow(id)
+    removeWorkflow(id).catch(() => {})
   }
 
   const handleSaveTask = (input: CreateTaskInput | UpdateTaskInput) => {
