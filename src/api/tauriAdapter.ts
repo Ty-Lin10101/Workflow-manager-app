@@ -1,37 +1,48 @@
+import { invoke } from '@tauri-apps/api/core'
+import type { Category, Task, Workflow } from '@/types'
+import { toApiError } from './error'
 import type { WorkflowApi } from './WorkflowApi'
+
+async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  try {
+    return await invoke<T>(command, args)
+  } catch (thrown) {
+    throw toApiError(thrown)
+  }
+}
 
 export const tauriAdapter: WorkflowApi = {
   listWorkflows() {
-    throw new Error('Phase 1 stub')
+    return call<Workflow[]>('list_workflows')
   },
-  createWorkflow(_input) {
-    throw new Error('Phase 1 stub')
+  createWorkflow(input) {
+    return call<Workflow>('create_workflow', { ...input })
   },
-  updateWorkflow(_id, _input) {
-    throw new Error('Phase 1 stub')
+  updateWorkflow(id, input) {
+    return call<Workflow>('update_workflow', { id, ...input })
   },
-  deleteWorkflow(_id) {
-    throw new Error('Phase 1 stub')
+  async deleteWorkflow(id) {
+    await call<null>('delete_workflow', { id })
   },
-  listTasks(_workflowId, _sort, _filter) {
-    throw new Error('Phase 1 stub')
+  listTasks(workflowId, sort, filter) {
+    return call<Task[]>('list_tasks', { workflowId, sort, filter })
   },
-  createTask(_workflowId, _input) {
-    throw new Error('Phase 1 stub')
+  createTask(workflowId, input) {
+    return call<Task>('create_task', { workflowId, ...input })
   },
-  updateTask(_id, _input) {
-    throw new Error('Phase 1 stub')
+  updateTask(id, input) {
+    return call<Task>('update_task', { id, ...input })
   },
-  setTaskCompleted(_id, _isCompleted) {
-    throw new Error('Phase 1 stub')
+  setTaskCompleted(id, isCompleted) {
+    return call<Task>('set_task_completed', { id, isCompleted })
   },
-  deleteTask(_id) {
-    throw new Error('Phase 1 stub')
+  async deleteTask(id) {
+    await call<null>('delete_task', { id })
   },
   listCategories() {
-    throw new Error('Phase 1 stub')
+    return call<Category[]>('list_categories')
   },
-  vacuumDatabase() {
-    throw new Error('Phase 1 stub')
+  async vacuumDatabase() {
+    await call<null>('vacuum_database')
   },
 }
