@@ -89,10 +89,6 @@ fn build_app_state(connection: SharedConnection) -> AppState {
     let list_categories = Arc::new(ListCategories::new(category_repo.clone()));
 
     AppState {
-        connection,
-        workflow_repo,
-        task_repo,
-        category_repo,
         maintenance,
         list_workflows,
         create_workflow,

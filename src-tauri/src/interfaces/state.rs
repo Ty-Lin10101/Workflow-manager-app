@@ -7,17 +7,8 @@ use crate::application::use_cases::{
     list_workflows::ListWorkflows, set_task_completion::SetTaskCompletion,
     update_task::UpdateTask, update_workflow::UpdateWorkflow,
 };
-use crate::infra::db::connection::SharedConnection;
-use crate::infra::db::repos::{
-    category_repo::SqliteCategoryRepo, task_repo::SqliteTaskRepo,
-    workflow_repo::SqliteWorkflowRepo,
-};
 
 pub struct AppState {
-    pub connection: SharedConnection,
-    pub workflow_repo: Arc<SqliteWorkflowRepo>,
-    pub task_repo: Arc<SqliteTaskRepo>,
-    pub category_repo: Arc<SqliteCategoryRepo>,
     pub maintenance: Arc<dyn DatabaseMaintenance>,
     pub list_workflows: Arc<ListWorkflows>,
     pub create_workflow: Arc<CreateWorkflow>,
