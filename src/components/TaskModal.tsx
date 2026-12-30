@@ -58,6 +58,8 @@ export function TaskModal({
     return null
   }
 
+  const resolvedCategoryId = categoryId === '' ? (categories.at(0)?.id ?? '') : categoryId
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (saving) {
@@ -68,8 +70,7 @@ export function TaskModal({
       setError('Topic is required.')
       return
     }
-    const resolvedCategoryId = categoryId === '' ? (categories[0]?.id ?? null) : categoryId
-    if (resolvedCategoryId === null) {
+    if (resolvedCategoryId === '') {
       setError('Select a category.')
       return
     }
@@ -124,13 +125,7 @@ export function TaskModal({
           <label className="form-field">
             <span>Category</span>
             <select
-              value={
-                categoryId === ''
-                  ? categories.length > 0
-                    ? String(categories[0].id)
-                    : ''
-                  : String(categoryId)
-              }
+              value={String(resolvedCategoryId)}
               onChange={(event) =>
                 setCategoryId(event.target.value === '' ? '' : Number(event.target.value))
               }
