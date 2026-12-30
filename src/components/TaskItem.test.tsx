@@ -16,10 +16,16 @@ const task: Task = {
   updatedAt: 1700000000000,
 }
 
-function renderTaskItem(overrides: { task?: Task } = {}) {
-  const onToggle = vi.fn()
-  const onEdit = vi.fn()
-  const onRemove = vi.fn()
+type TaskItemCallbacks = {
+  onToggle?: (id: number, isCompleted: boolean) => void | Promise<void>
+  onEdit?: (task: Task) => void
+  onRemove?: (id: number) => void | Promise<void>
+}
+
+function renderTaskItem(overrides: { task?: Task } & TaskItemCallbacks = {}) {
+  const onToggle = overrides.onToggle ?? vi.fn()
+  const onEdit = overrides.onEdit ?? vi.fn()
+  const onRemove = overrides.onRemove ?? vi.fn()
   render(
     <TaskItem
       task={overrides.task ?? task}
@@ -30,6 +36,29 @@ function renderTaskItem(overrides: { task?: Task } = {}) {
     />,
   )
   return { onToggle, onEdit, onRemove }
+}
+
+type RejectionWatcher = {
+  on: (event: 'unhandledRejection', listener: (reason: unknown) => void) => void
+  off: (event: 'unhandledRejection', listener: (reason: unknown) => void) => void
+}
+
+async function expectNoUnhandledRejection(action: () => void): Promise<void> {
+  const watcher = (globalThis as unknown as { process: RejectionWatcher }).process
+  const unhandled: unknown[] = []
+  const listener = (reason: unknown): void => {
+    unhandled.push(reason)
+  }
+  watcher.on('unhandledRejection', listener)
+  try {
+    action()
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 0)
+    })
+  } finally {
+    watcher.off('unhandledRejection', listener)
+  }
+  expect(unhandled).toEqual([])
 }
 
 describe('TaskItem', () => {
@@ -83,5 +112,45 @@ describe('TaskItem', () => {
     const { onEdit } = renderTaskItem()
     fireEvent.click(screen.getByRole('button', { name: 'Edit task Write report' }))
     expect(onEdit).toHaveBeenCalledWith(task)
+  })
+
+  it('swallows a rejecting onToggle promise so the rejection never escapes the click path', async () => {
+    const calls: Array<[number, boolean]> = []
+    const onToggle = (id: number, isCompleted: boolean): Promise<void> => {
+      calls.push([id, isCompleted])
+      return Promise.reject(new Error('toggle failed'))
+    }
+    renderTaskItem({ onToggle })
+    await expectNoUnhandledRejection(() => {
+      fireEvent.click(screen.getByRole('checkbox'))
+    })
+    expect(calls).toEqual([[7, true]])
+  })
+
+  it('swallows a rejecting onRemove promise for a completed task', async () => {
+    const calls: number[] = []
+    const onRemove = (id: number): Promise<void> => {
+      calls.push(id)
+      return Promise.reject(new Error('remove failed'))
+    }
+    renderTaskItem({ task: { ...task, isCompleted: true }, onRemove })
+    await expectNoUnhandledRejection(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete task Write report' }))
+    })
+    expect(calls).toEqual([7])
+  })
+
+  it('swallows a rejecting onRemove promise confirmed through the dialog', async () => {
+    const calls: number[] = []
+    const onRemove = (id: number): Promise<void> => {
+      calls.push(id)
+      return Promise.reject(new Error('remove failed'))
+    }
+    renderTaskItem({ onRemove })
+    await expectNoUnhandledRejection(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Delete task Write report' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete' }))
+    })
+    expect(calls).toEqual([7])
   })
 })
