@@ -8,3 +8,14 @@ pub mod list_workflows;
 pub mod set_task_completion;
 pub mod update_task;
 pub mod update_workflow;
+
+pub use create_task::CreateTask;
+pub use create_workflow::CreateWorkflow;
+pub use delete_task::DeleteTask;
+pub use delete_workflow::DeleteWorkflow;
+pub use list_categories::ListCategories;
+pub use list_tasks::ListTasks;
+pub use list_workflows::ListWorkflows;
+pub use set_task_completion::SetTaskCompletion;
+pub use update_task::UpdateTask;
+pub use update_workflow::UpdateWorkflow;
