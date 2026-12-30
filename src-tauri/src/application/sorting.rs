@@ -48,6 +48,7 @@ pub struct TaskSortSpec {
 #[serde(rename_all = "camelCase")]
 pub struct TaskFilterSpec {
     pub status: TaskStatusFilter,
+    #[serde(default)]
     pub category_id: Option<i64>,
 }
 
