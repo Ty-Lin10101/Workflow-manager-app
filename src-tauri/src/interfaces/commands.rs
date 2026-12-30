@@ -5,6 +5,7 @@ use crate::application::ports::{
     CreateTaskInput, CreateWorkflowInput, UpdateTaskInput, UpdateWorkflowInput,
 };
 use crate::application::sorting::{TaskFilterSpec, TaskSortSpec};
+use crate::interfaces::clearable::Clearable;
 use crate::interfaces::dto::{CategoryDto, TaskDto, WorkflowDto};
 use crate::interfaces::error::to_error_dto;
 use crate::interfaces::state::AppState;
@@ -54,13 +55,13 @@ pub async fn update_workflow(
     state: State<'_, AppState>,
     id: i64,
     name: Option<String>,
-    color: Option<Option<String>>,
+    color: Clearable<String>,
     position: Option<i64>,
 ) -> Result<WorkflowDto, ErrorDto> {
     let use_case = state.update_workflow.clone();
     let input = UpdateWorkflowInput {
         name,
-        color,
+        color: color.into(),
         position,
     };
     run_blocking(move || use_case.handle(id, input))
@@ -115,14 +116,14 @@ pub async fn update_task(
     id: i64,
     topic: Option<String>,
     description: Option<String>,
-    due_at: Option<Option<i64>>,
+    due_at: Clearable<i64>,
     category_id: Option<i64>,
 ) -> Result<TaskDto, ErrorDto> {
     let use_case = state.update_task.clone();
     let input = UpdateTaskInput {
         topic,
         description,
-        due_at,
+        due_at: due_at.into(),
         category_id,
     };
     run_blocking(move || use_case.handle(id, input))
