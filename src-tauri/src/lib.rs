@@ -16,7 +16,7 @@ use crate::application::use_cases::{
     list_workflows::ListWorkflows, set_task_completion::SetTaskCompletion,
     update_task::UpdateTask, update_workflow::UpdateWorkflow,
 };
-use crate::infra::db::connection::{open_connection, SharedConnection};
+use crate::infra::db::connection::{database_path, open_connection, SharedConnection};
 use crate::infra::db::migrations::run_migrations;
 use crate::infra::db::repos::{
     category_repo::SqliteCategoryRepo, maintenance::SqliteMaintenance, task_repo::SqliteTaskRepo,
@@ -27,8 +27,6 @@ use crate::interfaces::commands::{
     list_workflows, set_task_completed, update_task, update_workflow, vacuum_database,
 };
 use crate::interfaces::state::AppState;
-
-const DATABASE_FILE_NAME: &str = "workflow-manager.db";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -57,8 +55,7 @@ pub fn run() {
 
 fn initialize(app: &tauri::App) -> Result<AppState, Box<dyn Error>> {
     let data_dir = app.path().app_local_data_dir()?;
-    std::fs::create_dir_all(&data_dir)?;
-    let connection = open_connection(&data_dir.join(DATABASE_FILE_NAME))?;
+    let connection = open_connection(&database_path(&data_dir))?;
     migrate(&connection)?;
     Ok(build_app_state(connection))
 }
