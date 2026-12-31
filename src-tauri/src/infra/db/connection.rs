@@ -13,6 +13,22 @@ pub fn database_path(app_local_data_dir: &Path) -> PathBuf {
     app_local_data_dir.join("workflow-manager").join("app.db")
 }
 
+pub fn portable_data_dir(exe_dir: &Path) -> Option<PathBuf> {
+    let candidate = exe_dir.join("data");
+    if candidate.is_dir() {
+        Some(candidate)
+    } else {
+        None
+    }
+}
+
+pub fn resolve_database_path(exe_dir: Option<&Path>, app_local_data_dir: &Path) -> PathBuf {
+    exe_dir
+        .and_then(portable_data_dir)
+        .map(|portable| portable.join("app.db"))
+        .unwrap_or_else(|| database_path(app_local_data_dir))
+}
+
 pub fn open_connection(database_path: &Path) -> Result<SharedConnection, AppError> {
     if let Some(parent) = database_path.parent() {
         fs::create_dir_all(parent).map_err(|error| {

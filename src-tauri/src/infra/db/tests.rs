@@ -13,7 +13,9 @@ use crate::application::sorting::{
     SortDirection, TaskFilterSpec, TaskSortField, TaskSortSpec, TaskStatusFilter,
 };
 use crate::domain::entities::{Task, Workflow};
-use crate::infra::db::connection::{database_path, open_connection, SharedConnection};
+use crate::infra::db::connection::{
+    database_path, open_connection, portable_data_dir, resolve_database_path, SharedConnection,
+};
 use crate::infra::db::migrations::run_migrations;
 use crate::infra::db::repos::category_repo::SqliteCategoryRepo;
 use crate::infra::db::repos::maintenance::SqliteMaintenance;
@@ -141,6 +143,56 @@ fn database_path_is_nested_under_base_dir() {
     assert_eq!(
         database_path(base),
         base.join("workflow-manager").join("app.db")
+    );
+}
+
+#[test]
+fn portable_data_dir_returns_dir_when_present() {
+    let exe_dir = TempDir::new("portable-exe");
+    let portable = exe_dir.0.join("data");
+    std::fs::create_dir_all(&portable).expect("create portable data dir");
+    assert_eq!(portable_data_dir(&exe_dir.0), Some(portable));
+}
+
+#[test]
+fn resolve_database_path_prefers_portable_dir_when_present() {
+    let exe_dir = TempDir::new("portable-resolve");
+    std::fs::create_dir_all(exe_dir.0.join("data")).expect("create portable data dir");
+    let appdata = TempDir::new("portable-resolve-appdata");
+    assert_eq!(
+        resolve_database_path(Some(&exe_dir.0), &appdata.0),
+        exe_dir.0.join("data").join("app.db")
+    );
+}
+
+#[test]
+fn resolve_database_path_falls_back_without_data_dir() {
+    let exe_dir = TempDir::new("portable-missing");
+    let appdata = TempDir::new("portable-missing-appdata");
+    assert_eq!(
+        resolve_database_path(Some(&exe_dir.0), &appdata.0),
+        database_path(&appdata.0)
+    );
+}
+
+#[test]
+fn resolve_database_path_falls_back_when_exe_dir_is_none() {
+    let appdata = TempDir::new("portable-none-appdata");
+    assert_eq!(
+        resolve_database_path(None, &appdata.0),
+        database_path(&appdata.0)
+    );
+}
+
+#[test]
+fn resolve_database_path_falls_back_when_data_is_a_file() {
+    let exe_dir = TempDir::new("portable-file");
+    std::fs::create_dir_all(&exe_dir.0).expect("create exe dir");
+    std::fs::write(exe_dir.0.join("data"), b"not a directory").expect("write data file");
+    let appdata = TempDir::new("portable-file-appdata");
+    assert_eq!(
+        resolve_database_path(Some(&exe_dir.0), &appdata.0),
+        database_path(&appdata.0)
     );
 }
 

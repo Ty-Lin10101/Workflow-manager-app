@@ -16,7 +16,7 @@ use crate::application::use_cases::{
     list_workflows::ListWorkflows, set_task_completion::SetTaskCompletion,
     update_task::UpdateTask, update_workflow::UpdateWorkflow,
 };
-use crate::infra::db::connection::{database_path, open_connection, SharedConnection};
+use crate::infra::db::connection::{open_connection, resolve_database_path, SharedConnection};
 use crate::infra::db::migrations::run_migrations;
 use crate::infra::db::repos::{
     category_repo::SqliteCategoryRepo, maintenance::SqliteMaintenance, task_repo::SqliteTaskRepo,
@@ -55,7 +55,11 @@ pub fn run() {
 
 fn initialize(app: &tauri::App) -> Result<AppState, Box<dyn Error>> {
     let data_dir = app.path().app_local_data_dir()?;
-    let connection = open_connection(&database_path(&data_dir))?;
+    let exe_dir = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|parent| parent.to_path_buf()));
+    let db_path = resolve_database_path(exe_dir.as_deref(), &data_dir);
+    let connection = open_connection(&db_path)?;
     migrate(&connection)?;
     Ok(build_app_state(connection))
 }
