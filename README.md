@@ -62,7 +62,7 @@ This produces `Workflow-Manager_<version>_<arch>-portable.zip` under `release/` 
 
 ## Project structure
 
-The React frontend in `src/` talks to the Rust backend in `src-tauri/` exclusively through typed Tauri IPC commands. The backend is strictly layered: domain entities and use cases depend on abstract ports, SQLite repositories implement those ports, and a composition root wires the concrete implementations; the frontend mirrors this with an API interface seam and state hooks over it. See [ARCHITECTURE.md](ARCHITECTURE.md) for the database schema, the IPC contract, and SOLID design notes.
+The React frontend in `src/` talks to the Rust backend in `src-tauri/` exclusively through typed Tauri IPC commands. The backend is strictly layered: domain entities and use cases depend on abstract ports, SQLite repositories implement those ports, and a composition root wires the concrete implementations; the frontend mirrors this with an API interface seam and state hooks over it.
 
 ## License
 
