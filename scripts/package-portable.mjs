@@ -9,6 +9,8 @@ const isWindows = process.platform === "win32";
 const sourceBinaryName = isWindows ? "workflow-manager.exe" : "workflow-manager";
 const stagedBinaryName = isWindows ? "WorkflowManager.exe" : "WorkflowManager";
 const archLabel = process.arch;
+const platformLabelMap = { win32: "Windows", linux: "Linux", darwin: "macOS" };
+const platformLabel = platformLabelMap[process.platform] ?? process.platform;
 const zipRootName = "WorkflowManager-Portable";
 const releaseDir = path.join(repoRoot, "release");
 const stagingDir = path.join(releaseDir, zipRootName);
@@ -122,6 +124,10 @@ async function main() {
   await fs.rm(zipPath, { force: true });
   await zipStagingFolder(zipPath);
 
+  const aliasZipPath = path.join(releaseDir, `Workflow-Manager_${platformLabel}-portable.zip`);
+  await fs.rm(aliasZipPath, { force: true });
+  await fs.copyFile(zipPath, aliasZipPath);
+
   const stagedFiles = await collectStagedFiles(stagingDir);
   stagedFiles.sort((a, b) => a.path.localeCompare(b.path));
 
@@ -132,8 +138,11 @@ async function main() {
   }
 
   const zipStat = await fs.stat(zipPath);
+  const aliasZipStat = await fs.stat(aliasZipPath);
   console.log(`Created zip: ${toPosix(path.relative(repoRoot, zipPath))}`);
   console.log(`Zip size: ${(zipStat.size / (1024 * 1024)).toFixed(2)} MB`);
+  console.log(`Created zip: ${toPosix(path.relative(repoRoot, aliasZipPath))}`);
+  console.log(`Zip size: ${(aliasZipStat.size / (1024 * 1024)).toFixed(2)} MB`);
 }
 
 try {
