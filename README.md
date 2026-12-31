@@ -15,12 +15,6 @@ A local-first desktop workflow and task manager built with Tauri v2 (Rust), Reac
 
 ## Download & try (Windows)
 
-<div align="center">
-
-[![Download Windows Portable](https://img.shields.io/badge/Download-Windows_Portable-0078D6?style=for-the-badge&logo=windows11)](https://github.com/Ty-Lin10101/Workflow-manager-app/releases/latest/download/Workflow-Manager_Windows-portable.zip)
-
-</div>
-
 Direct download: [Workflow Manager 0.1.0 for Windows (portable)](https://github.com/Ty-Lin10101/Workflow-manager-app/releases/latest/download/Workflow-Manager_Windows-portable.zip)
 
 1. Unzip the downloaded zip anywhere on your computer.
