@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "lint": "eslint src",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "package:portable": "node scripts/package-portable.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.6.0",
@@ -23,6 +24,7 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.5.2",
+    "archiver": "^8.0.0",
     "eslint": "^9.30.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",

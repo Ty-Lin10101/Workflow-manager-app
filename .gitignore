@@ -26,3 +26,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Portable packaging output
+release/
+*.zip
